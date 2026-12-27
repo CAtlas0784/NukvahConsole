@@ -145,7 +145,7 @@ export function ItemSpawner() {
   const bundles = presets.filter((p) => p.kind === 'bundle');
 
   return (
-    <div className="grid grid-cols-1 gap-6 xl:grid-cols-[1fr_360px]">
+    <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
       <div className="min-w-0">
         <div className="panel mb-5 space-y-3 p-4">
           <div className="relative">
@@ -233,7 +233,7 @@ export function ItemSpawner() {
       </div>
 
       {/* Selection tray */}
-      <aside className="space-y-4 xl:sticky xl:top-24 xl:max-h-[calc(100dvh-7rem)] xl:self-start xl:overflow-y-auto xl:pr-1">
+      <aside className="space-y-4 max-xl:order-first xl:sticky xl:top-24 xl:max-h-[calc(100dvh-7rem)] xl:self-start xl:overflow-y-auto xl:pr-1">
         <Panel corners className="p-5" eyebrow={t('spawner.selection')} title={`${batch.length} / ${maxLines}`}>
           {batch.length === 0 ? (
             <p className="py-6 text-center text-sm text-dim">{t('spawner.selectionEmpty')}</p>

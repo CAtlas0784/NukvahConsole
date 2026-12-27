@@ -36,6 +36,7 @@ const th: Dictionary = {
     copy: 'คัดลอก',
     copied: 'คัดลอกแล้ว',
     retry: 'ลองใหม่',
+    refresh: 'รีเฟรช',
     clear: 'ล้าง',
     all: 'ทั้งหมด',
     none: 'ไม่มี',

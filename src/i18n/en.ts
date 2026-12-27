@@ -34,6 +34,7 @@ const en = {
     copy: 'Copy',
     copied: 'Copied',
     retry: 'Retry',
+    refresh: 'Refresh',
     clear: 'Clear',
     all: 'All',
     none: 'None',

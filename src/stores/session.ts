@@ -104,8 +104,9 @@ export async function restoreSession(): Promise<void> {
   if (!link) return;
   try {
     await useSession.getState().connect(link.baseUrl, true);
-  } catch {
-    session.removeItem(LINK);
+  } catch (error) {
+    // Keep the link while the server is only down or restarting, so a reload reconnects.
+    if (!(error instanceof ApiError && (error.code === 'NETWORK' || error.code === 'TIMEOUT'))) session.removeItem(LINK);
   }
 }
 

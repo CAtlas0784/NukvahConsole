@@ -72,7 +72,7 @@ export default function Dashboard() {
         title={t('dashboard.title')}
         actions={
           <button className="btn btn-ghost btn-sm" onClick={() => { player.refresh(); audit.refresh(); refreshStatus().catch(() => undefined); }}>
-            <RefreshCw size={14} className={player.loading ? 'animate-spin' : ''} /> {t('common.retry')}
+            <RefreshCw size={14} className={player.loading ? 'animate-spin' : ''} /> {t('common.refresh')}
           </button>
         }
       />
@@ -88,7 +88,7 @@ export default function Dashboard() {
             {status ? (
               <div className="relative space-y-4">
                 <div>
-                  <div className="title-display text-xl">{status.server}</div>
+                  <div className="title-display text-lg break-words xl:text-xl">{status.server}</div>
                   <div className="mt-1 text-xs text-dim">
                     {status.runMode} · {t('status.bridge')} {status.bridgeVersion}
                   </div>
@@ -208,10 +208,10 @@ export default function Dashboard() {
                 { to: '/commands', icon: ScrollText, label: t('dashboard.qCommands') },
                 { to: '/search', icon: Boxes, label: t('nav.search') },
               ].map(({ to, icon: Icon, label }) => (
-                <Link key={label} to={to} className="panel-interactive tilt group flex flex-col gap-3 rounded-xl border border-line bg-abyss/40 p-3.5" data-tilt-max="10">
+                <Link key={label} to={to} className="panel-interactive tilt group flex min-w-0 flex-col gap-3 rounded-xl border border-line bg-abyss/40 p-3" data-tilt-max="10">
                   <Icon size={18} className="text-gold transition-transform group-hover:scale-110" />
-                  <span className="flex items-center justify-between text-sm text-ivory">
-                    {label} <ArrowUpRight size={13} className="opacity-0 transition-opacity group-hover:opacity-70" />
+                  <span className="flex min-w-0 items-center justify-between text-[13px] text-ivory xl:text-sm">
+                    {label} <ArrowUpRight size={13} className="hidden shrink-0 opacity-0 xl:block transition-opacity group-hover:opacity-70" />
                   </span>
                 </Link>
               ))}
@@ -253,10 +253,10 @@ export default function Dashboard() {
               {t('dashboard.catalogLead')}
               {meta.data?.gameVersion ? ` · ${meta.data.gameVersion}` : ''}
             </p>
-            <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
+            <dl className="grid grid-cols-1 gap-x-4 gap-y-2 text-sm sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
               {meta.data
                 ? Object.entries(meta.data.counts).map(([k, v]) => (
-                    <div key={k} className="flex justify-between border-b border-white/[0.04] py-1">
+                    <div key={k} className="flex justify-between gap-3 border-b border-white/[0.04] py-1">
                       <dt className="text-mist capitalize">{k.replace(/([A-Z])/g, ' $1').toLowerCase()}</dt>
                       <dd className="font-mono text-ivory">{t.num(v)}</dd>
                     </div>

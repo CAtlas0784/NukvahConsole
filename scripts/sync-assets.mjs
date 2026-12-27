@@ -19,24 +19,21 @@
  * Retry-After honoured on 429/503, and a hard stop on 401/403 (never bypassed or retried around).
  *
  * Incremental: an icon already on disk with a matching manifest entry is never requested again.
- * Icons the source returned 404 for are recorded as "missing" and re-checked only after
- * MISSING_RECHECK_DAYS or with --retry-missing. Existing files are never deleted or overwritten
+ * Icons the source returned 404 for are recorded as "missing" and re-checked only when the
+ * catalog moves to a new game version, or with --retry-missing. One run sends at most 200 requests
+ * unless --limit=N says otherwise. Existing files are never deleted or overwritten
  * unless a new download fully succeeds.
  */
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { missingNeedsRecheck, parseArgs, parseLimit } from './asset-policy.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DATA_DIR = path.join(ROOT, 'public', 'data');
 
-const args = Object.fromEntries(
-  process.argv.slice(2).map((a) => {
-    const [k, v] = a.replace(/^--/, '').split('=');
-    return [k, v ?? true];
-  }),
-);
+const args = parseArgs(process.argv.slice(2));
 const SOURCE = String(args.source ?? 'https://enka.network/ui').replace(/\/+$/, '');
 /**
  * Sources that serve the game's icons under the game's own icon key (never by name):
@@ -62,10 +59,9 @@ const KINDS = String(args.kinds ?? 'characters,costumes,weapons,artifacts,artifa
 const DELAY_MS = Math.max(150, Number(args.delay ?? 300));
 // Parallel requests. Kept small on purpose (default 4, hard cap 8): this is someone else's server.
 const CONCURRENCY = Math.min(8, Math.max(1, Number(args.concurrency ?? 4)));
-const LIMIT = args.limit ? Number(args.limit) : Infinity;
+const LIMIT = parseLimit(args.limit);
 const DRY = Boolean(args['dry-run']);
 const RETRY_MISSING = Boolean(args['retry-missing']);
-const MISSING_RECHECK_DAYS = 7;
 const MAX_RETRY_AFTER_S = 120;
 const USER_AGENT = 'NukvahConsole-asset-sync/1.0 (local private-server admin tool; one request at a time)';
 
@@ -134,6 +130,11 @@ const MANIFEST = path.join(CACHE_DIR, 'manifest.json');
 const manifest = readJson(MANIFEST, { schema: 1, source: SOURCE, entries: {} });
 if (!FALLBACK) manifest.source = SOURCE;
 manifest.sources = [...new Set([...(manifest.sources ?? [manifest.source].filter(Boolean)), SOURCE])];
+const previousCatalogVersion = manifest.catalogGameVersion;
+// A capped run leaves icons unasked, so pin old entries to the version they were checked for.
+for (const entry of Object.values(manifest.entries)) {
+  if (entry.status === 'missing') entry.catalogGameVersion ??= previousCatalogVersion;
+}
 manifest.catalogGameVersion = meta.gameVersion ?? null;
 manifest.catalogGeneratedAt = meta.generatedAt ?? null;
 
@@ -163,8 +164,7 @@ function needsFetch(icon) {
     return false;
   }
   if (entry?.status === 'missing' && !RETRY_MISSING) {
-    const ageDays = (Date.now() - Date.parse(entry.checkedAt ?? 0)) / 86_400_000;
-    if (ageDays < MISSING_RECHECK_DAYS) return false;
+    if (!missingNeedsRecheck(entry, meta.gameVersion, previousCatalogVersion)) return false;
   }
   return true;
 }
@@ -196,10 +196,11 @@ async function robotsAllows(urlPath) {
 }
 
 // ------------------------------------------------------------------ download loop
-const queue = [...wanted.keys()].filter(needsFetch).slice(0, LIMIT);
-const stats = { wanted: wanted.size, alreadyCached: wanted.size - queue.length, downloaded: 0, missing: 0, errors: 0, stoppedBy: null };
+const pending = [...wanted.keys()].filter(needsFetch);
+const queue = pending.slice(0, LIMIT);
+const stats = { wanted: wanted.size, alreadyCached: wanted.size - pending.length, downloaded: 0, missing: 0, errors: 0, stoppedBy: null };
 console.log(`Source ${SOURCE}\nCache  ${CACHE_DIR}\nCatalog game version ${meta.gameVersion ?? '?'} (${meta.generatedAt ?? '?'})`);
-console.log(`Icons wanted ${wanted.size} (${KINDS.join(', ')}), already cached or recently missing ${stats.alreadyCached}, to request ${queue.length}`);
+console.log(`Icons wanted ${wanted.size} (${KINDS.join(', ')}), already cached or known missing ${stats.alreadyCached}, to request ${queue.length}${pending.length > queue.length ? ` of ${pending.length} (limit per run; raise with --limit=N)` : ''}`);
 
 if (queue.length && !DRY) {
   const robots = await robotsAllows(new URL(SOURCE).pathname + '/');
@@ -245,7 +246,7 @@ if (queue.length && !DRY) {
     }
     if (res.status === 404) {
       stats.missing++;
-      manifest.entries[icon] = { status: 'missing', url, httpStatus: 404, checkedSources: checked, checkedAt: new Date().toISOString() };
+      manifest.entries[icon] = { status: 'missing', url, httpStatus: 404, checkedSources: checked, catalogGameVersion: meta.gameVersion ?? null, checkedAt: new Date().toISOString() };
     } else if (!res.ok) {
       stats.errors++;
       manifest.entries[icon] = { ...(manifest.entries[icon] ?? {}), status: 'error', url, httpStatus: res.status, checkedAt: new Date().toISOString() };

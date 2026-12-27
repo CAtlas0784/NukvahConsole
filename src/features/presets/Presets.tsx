@@ -35,7 +35,8 @@ function planSteps(preset: Preset): { capability: Capability; steps: { label: st
               if (!owned) {
                 await api.grantAvatar(c, uid, { avatarId: p.avatarId, level: p.level, promoteLevel: p.promoteLevel, constellation: p.constellation, normal: p.talents.normal, skill: p.talents.skill, burst: p.talents.burst });
                 const r = await api.updateAvatar(c, uid, p.avatarId, { skill: p.talents.skill, burst: p.talents.burst });
-                return `granted · Lv${r.level} C${r.constellation}${r.rejected?.length ? ` · rejected ${r.rejected.join(',')}` : ''}`;
+                if (r.rejected?.length) throw new Error(`granted, but rejected: ${r.rejected.join(', ')}`);
+                return `granted · Lv${r.level} C${r.constellation}`;
               }
               const r = await api.updateAvatar(c, uid, p.avatarId, { level: p.level, promoteLevel: p.promoteLevel, constellation: p.constellation, ...p.talents });
               if (r.rejected?.length) throw new Error(`rejected: ${r.rejected.join(', ')}`);

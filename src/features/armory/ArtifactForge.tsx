@@ -252,7 +252,7 @@ function Builder({
   const canCreate = !!piece && (mode === 'normal' ? true : issues.length === 0);
 
   return (
-    <div className="grid grid-cols-1 gap-6 xl:grid-cols-[340px_1fr]">
+    <div className="grid grid-cols-1 gap-6 xl:grid-cols-[340px_minmax(0,1fr)]">
       <div className="min-w-0">
         <div className="relative mb-3">
           <Search size={15} className="absolute top-1/2 left-3 -translate-y-1/2 text-dim" />
@@ -292,7 +292,7 @@ function Builder({
         {!set || !piece ? (
           <EmptyState icon={<Sparkles size={22} />} title={t('armory.pickSet')} />
         ) : (
-          <div className="grid grid-cols-1 gap-8 2xl:grid-cols-[1fr_360px]">
+          <div className="grid grid-cols-1 gap-8 2xl:grid-cols-[minmax(0,1fr)_360px]">
             <div className="space-y-6">
               {editing && (
                 <div className="flex items-center justify-between gap-3 rounded-xl border border-cyan/30 bg-cyan/[0.05] px-3 py-2 text-xs text-cyan">
@@ -748,7 +748,7 @@ function Owned({ data, onEdit }: { data: ArtifactData; onEdit: (item: InventoryI
         <span className="ml-auto font-mono text-xs text-dim">{t('forge.ownedCount', { n: relics.length })}</span>
       </div>
       {relics.length === 0 && <EmptyState icon={<Shirt size={22} />} title={t('forge.noOwned')} />}
-      <ul className="grid grid-cols-[repeat(auto-fill,minmax(300px,1fr))] gap-3">
+      <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,300px),1fr))] gap-3">
         {relics.map((item) => {
           const row = pieceRows.get(item.itemId);
           const info = index.get(item.itemId);
