@@ -1,105 +1,105 @@
 [
  {
+  "method": "GET",
   "write": false,
   "role": "viewer",
-  "path": "/nukva/v1/status",
-  "method": "GET"
+  "path": "/nukva/v1/status"
  },
  {
+  "method": "GET",
   "write": false,
   "role": "viewer",
-  "path": "/nukva/v1/players",
-  "method": "GET"
+  "path": "/nukva/v1/players"
  },
  {
+  "method": "GET",
   "write": false,
   "role": "viewer",
-  "path": "/nukva/v1/players/{uid}",
-  "method": "GET"
+  "path": "/nukva/v1/players/{uid}"
  },
  {
+  "method": "GET",
   "write": false,
   "role": "viewer",
-  "path": "/nukva/v1/players/{uid}/avatars",
-  "method": "GET"
+  "path": "/nukva/v1/players/{uid}/avatars"
  },
  {
+  "method": "GET",
   "write": false,
   "role": "viewer",
-  "path": "/nukva/v1/players/{uid}/inventory",
-  "method": "GET"
+  "path": "/nukva/v1/players/{uid}/inventory"
  },
  {
+  "method": "GET",
   "write": false,
   "role": "viewer",
-  "path": "/nukva/v1/commands",
-  "method": "GET"
+  "path": "/nukva/v1/commands"
  },
  {
+  "method": "GET",
   "write": false,
   "role": "viewer",
-  "path": "/nukva/v1/catalog/loaded",
-  "method": "GET"
+  "path": "/nukva/v1/catalog/loaded"
  },
  {
+  "method": "GET",
   "write": false,
   "role": "viewer",
-  "path": "/nukva/v1/scenes",
-  "method": "GET"
+  "path": "/nukva/v1/scenes"
  },
  {
+  "method": "GET",
   "write": false,
   "role": "viewer",
-  "path": "/nukva/v1/scenes/{sceneId}/points",
-  "method": "GET"
+  "path": "/nukva/v1/scenes/{sceneId}/points"
  },
  {
+  "method": "GET",
   "write": false,
   "role": "viewer",
-  "path": "/nukva/v1/catalog/characters",
-  "method": "GET"
+  "path": "/nukva/v1/catalog/characters"
  },
  {
+  "method": "GET",
   "write": false,
   "role": "viewer",
-  "path": "/nukva/v1/catalog/items",
-  "method": "GET"
+  "path": "/nukva/v1/catalog/items"
  },
  {
+  "method": "GET",
   "write": false,
   "role": "viewer",
-  "path": "/nukva/v1/catalog/weapons",
-  "method": "GET"
+  "path": "/nukva/v1/catalog/weapons"
  },
  {
+  "method": "GET",
   "write": false,
   "role": "viewer",
-  "path": "/nukva/v1/artifacts/catalog",
-  "method": "GET"
+  "path": "/nukva/v1/artifacts/catalog"
  },
  {
+  "method": "GET",
   "write": false,
   "role": "viewer",
-  "path": "/nukva/v1/artifacts/pieces/{itemId}/options",
-  "method": "GET"
+  "path": "/nukva/v1/artifacts/pieces/{itemId}/options"
  },
  {
+  "method": "GET",
   "write": false,
   "role": "viewer",
-  "path": "/nukva/v1/players/{uid}/artifacts",
-  "method": "GET"
+  "path": "/nukva/v1/players/{uid}/artifacts"
  },
  {
+  "method": "GET",
   "write": false,
   "role": "viewer",
-  "path": "/nukva/v1/routes",
-  "method": "GET"
+  "path": "/nukva/v1/routes"
  },
  {
+  "method": "GET",
   "write": false,
   "role": "viewer",
-  "path": "/nukva/v1/audit",
-  "method": "GET"
+  "path": "/nukva/v1/audit"
  },
  {
   "path": "/nukva/v1/players/{uid}/avatars",

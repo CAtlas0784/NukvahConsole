@@ -17,9 +17,9 @@ Browser ── Nukvah Console (npm run dev / preview, same machine)
              │  http://127.0.0.1:<port>, loopback-only, CORS allowlist
              ▼
            Nukvah bridge  (/nukva/v1 on the SnezhnayaCore HTTP listener)
-             │  server task scheduler → existing game methods
+             │  runs between server ticks → existing game methods
              ▼
-           SnezhnayaCore 7.2 (Java game server + MongoDB)
+           SnezhnayaCore 7.2 (Java game server + JSON saves)
 ```
 
 > Unofficial fan-made tool, not affiliated with HoYoverse. No game artwork is bundled — see
