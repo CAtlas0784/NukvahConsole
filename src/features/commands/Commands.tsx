@@ -59,7 +59,7 @@ export default function Commands() {
         <div className="mb-6">
           <CommandLine commands={commands} live={isLive} onCommand={(label) => label !== selected?.label && setParams({ cmd: label })} />
         </div>
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[240px_1fr] xl:grid-cols-[300px_1fr]">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[240px_minmax(0,1fr)] xl:grid-cols-[300px_minmax(0,1fr)]">
           <div className="min-w-0">
             <div className="relative mb-3">
               <Search size={15} className="absolute top-1/2 left-3 -translate-y-1/2 text-dim" />
@@ -124,14 +124,14 @@ function CommandDetail({ command: c, live }: { command: CommandInfo; live: boole
     <motion.div initial={{ opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.35, ease }} className="space-y-5">
       <Panel corners className="p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <div className="font-mono text-3xl text-gilded">/{c.label}</div>
+          <div className="min-w-0 flex-1">
+            <div className="font-mono text-3xl break-words text-gilded">/{c.label}</div>
             <span className="mt-2 inline-block rounded-md border border-gold/25 bg-gold/[0.06] px-2 py-0.5 text-[11px] text-gold">{t.dyn(`commands.cat.${categoryOf(c.label)}`)}</span>
             <p className="mt-2 max-w-2xl text-sm text-mist">{c.description ?? t('commands.noDescription')}</p>
           </div>
           <ScrollText className="text-gold/50" size={28} />
         </div>
-        <dl className="mt-6 grid gap-4 text-sm sm:grid-cols-2 lg:grid-cols-4">
+        <dl className="mt-6 grid gap-4 text-sm sm:grid-cols-2 2xl:grid-cols-4 [&>div]:min-w-0 [&_dd]:break-words">
           <div>
             <dt className="label">{t('commands.aliases')}</dt>
             <dd className="font-mono text-ivory">{c.aliases.length ? c.aliases.map((a) => `/${a}`).join(' ') : '—'}</dd>

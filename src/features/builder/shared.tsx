@@ -46,11 +46,17 @@ export function mainStatName(ctx: Pick<TabCtx, 'artifacts' | 'pieces'>, t: T, it
 }
 
 /** One line of the changes shown in a dialog. The field "artifact.<slot>" names an equipped slot. */
+/** The server counts artifact levels from 1; the game shows them from +0. */
+export function artifactLevel(to: unknown): string {
+  const level = typeof to === 'string' ? /^Lv(\d+)/.exec(to)?.[1] : undefined;
+  return level ? ` (+${Number(level) - 1})` : '';
+}
+
 export function describeChange(ctx: Pick<TabCtx, 'pieces'>, t: T, change: MaxChange): { label: string; value: ReactNode } {
   if (change.field.startsWith('artifact.')) {
     const slot = change.field.slice('artifact.'.length) as Slot;
     const name = change.itemId ? pieceName(ctx, t, change.itemId) : String(change.to);
-    return { label: `${t('builder.field.artifact')} · ${slotLabel(t, slot)}`, value: `${t('builder.none')} → ${name}${typeof change.to === 'string' ? ` (${change.to.split(' ')[0]})` : ''}` };
+    return { label: `${t('builder.field.artifact')} · ${slotLabel(t, slot)}`, value: `${t('builder.none')} → ${name}${artifactLevel(change.to)}` };
   }
   return { label: t.dyn(`builder.field.${change.field}`), value: `${change.from ?? '—'} → ${change.to}` };
 }

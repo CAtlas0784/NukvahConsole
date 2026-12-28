@@ -39,8 +39,9 @@ Static game data, images and build recommendations are kept apart:
 
 `sync-assets.mjs` only requests icon names that appear in the local catalog. It downloads each icon
 once and records the URL, size, SHA-256, ETag and time in `manifest.json`. A second run sends no
-requests. Icons the source does not have are recorded as `missing` and re-checked after 7 days, or
-straight away with `--retry-missing`. It works one request at a time with a delay and sends a
+requests. Icons the source does not have are recorded as `missing` and asked for again only when the catalog
+moves to a new game version, or with `--retry-missing`. One run sends at most 200 requests unless
+`--limit=N` says otherwise. It works a few requests at a time with a delay and sends a
 descriptive User-Agent. It checks robots.txt first, honours `Retry-After` on 429/503, and stops on
 401/403 rather than working around a refusal. A file is replaced only after a complete, valid PNG
 download.

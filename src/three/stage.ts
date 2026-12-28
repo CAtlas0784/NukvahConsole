@@ -1,17 +1,58 @@
 import * as THREE from 'three';
+import { createPacer } from './pace';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import type { Pass } from 'three/addons/postprocessing/Pass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+/** Draws the scene once, or twice for a picture split across the middle. */
+class Picture extends RenderPass {
+  lower: THREE.PerspectiveCamera | null = null;
+
+  override render(...args: Parameters<RenderPass['render']>) {
+    const upper = this.camera as THREE.PerspectiveCamera;
+    const { lower } = this;
+    if (!lower) return super.render(...args);
+    const into = args[2];
+    const { width, height } = into;
+    const half = Math.round(height / 2);
+    const gap = Math.max(1, Math.round(height * 0.003)); // a dark hairline between the two
+    const { aspect } = upper;
+    // The hairline belongs to neither half, so nothing else would wipe it and the bloom would pile up there.
+    args[0].setRenderTarget(into);
+    args[0].clear();
+    into.scissorTest = true;
+    for (const [view, y] of [[upper, half + gap], [lower, 0]] as const) {
+      view.aspect = width / (half - gap);
+      view.updateProjectionMatrix();
+      view.updateMatrixWorld();
+      into.viewport.set(0, y, width, half - gap);
+      into.scissor.copy(into.viewport);
+      this.camera = view;
+      super.render(...args);
+    }
+    this.camera = upper;
+    upper.aspect = aspect;
+    upper.updateProjectionMatrix();
+    into.scissorTest = false;
+    into.viewport.set(0, 0, width, height);
+    into.scissor.copy(into.viewport);
+  }
+}
 
 export interface StageOptions {
   /** Transparent canvas (no bloom) so it can sit over CSS scenery. */
   transparent?: boolean;
   bloom?: { strength: number; radius: number; threshold: number } | null;
+  /** Extra full-picture passes after the bloom. */
+  passes?: Pass[];
   background?: number;
   fov?: number;
   reduced?: boolean;
+  /** Draw fewer pixels when this computer cannot keep up. */
+  adaptive?: boolean;
   /** Pointer parallax strength (camera offset in world units). */
   parallax?: number;
 }
@@ -23,6 +64,10 @@ export interface Stage {
   onFrame: (fn: (t: number, pointer: THREE.Vector2) => void) => void;
   dispose: () => void;
   renderer: THREE.WebGLRenderer;
+  /** A second view under the first, half the picture each; null for one whole picture. */
+  split: (lower: THREE.PerspectiveCamera | null) => void;
+  /** Compiles every shader and uploads every texture and mesh in the scene, so nothing stalls later. */
+  warm: () => Promise<void>;
 }
 
 /**
@@ -32,7 +77,8 @@ export interface Stage {
  */
 export function createStage(canvas: HTMLCanvasElement, opts: StageOptions = {}): Stage {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: !!opts.transparent, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+  const fullRatio = Math.min(window.devicePixelRatio || 1, 1.75);
+  renderer.setPixelRatio(fullRatio);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = opts.transparent ? 1.05 : 0.8;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -47,22 +93,31 @@ export function createStage(canvas: HTMLCanvasElement, opts: StageOptions = {}):
   const base = new THREE.Vector3();
 
   let composer: EffectComposer | null = null;
+  const picture = new Picture(scene, camera);
   if (opts.bloom && !opts.transparent) {
     composer = new EffectComposer(renderer);
-    composer.addPass(new RenderPass(scene, camera));
+    composer.addPass(picture);
     composer.addPass(new UnrealBloomPass(new THREE.Vector2(256, 256), opts.bloom.strength, opts.bloom.radius, opts.bloom.threshold));
+    opts.passes?.forEach((p) => composer!.addPass(p));
     composer.addPass(new OutputPass());
   }
 
+  let sized = [0, 0];
   const resize = () => {
     const w = canvas.clientWidth || 1;
     const h = canvas.clientHeight || 1;
+    if (w === sized[0] && h === sized[1]) return; // moved on the page, not resized
+    sized = [w, h];
     renderer.setSize(w, h, false);
     composer?.setSize(w, h);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
   };
-  const ro = new ResizeObserver(resize);
+  const ro = new ResizeObserver(() => {
+    resize();
+    // Resizing clears the canvas, and reduced motion has no loop to draw it again.
+    if (opts.reduced && started) start();
+  });
   ro.observe(canvas);
   resize();
 
@@ -75,7 +130,9 @@ export function createStage(canvas: HTMLCanvasElement, opts: StageOptions = {}):
   const clock = new THREE.Clock();
   let raf = 0;
   let started = false;
+  let warming = false;
   const render = () => {
+    if (warming) return;
     const t = opts.reduced ? 2 : clock.getElapsedTime();
     pointer.lerp(target, opts.reduced ? 1 : 0.05);
     if (!started) {
@@ -88,26 +145,64 @@ export function createStage(canvas: HTMLCanvasElement, opts: StageOptions = {}):
     if (composer) composer.render();
     else renderer.render(scene, camera);
   };
-  const loop = () => {
+  const pacer = opts.adaptive ? createPacer() : null;
+  let before = 0;
+  const loop = (now: number) => {
+    const share = pacer && before && !warming ? pacer.frame(now - before) : null;
+    before = now;
+    if (share) {
+      renderer.setPixelRatio(fullRatio * share);
+      composer?.setPixelRatio(fullRatio * share);
+    }
     render();
     raf = requestAnimationFrame(loop);
   };
   const start = () => {
     cancelAnimationFrame(raf);
-    if (opts.reduced) requestAnimationFrame(render);
+    if (opts.reduced) raf = requestAnimationFrame(render);
     else raf = requestAnimationFrame(loop);
   };
   const onVis = () => (document.hidden ? cancelAnimationFrame(raf) : start());
   document.addEventListener('visibilitychange', onVis);
   // Defer the first frame so callers can position the camera and add objects first.
-  setTimeout(start, 0);
+  const first = setTimeout(start, 0);
 
   return {
     scene,
     camera,
     renderer,
+    split: (lower) => {
+      picture.lower = lower;
+    },
+    warm: async () => {
+      warming = true;
+      // Programs differ by where they draw to, so compile against the same kind of target the composer uses.
+      const target = new THREE.WebGLRenderTarget(8, 8, { type: composer ? THREE.HalfFloatType : THREE.UnsignedByteType });
+      const before = renderer.getRenderTarget();
+      if (composer) renderer.setRenderTarget(target);
+      const compiled = renderer.compileAsync(scene, camera);
+      renderer.setRenderTarget(before);
+      await compiled;
+      // One tiny frame of everything at once puts all geometry and textures on the card.
+      const undo: (() => void)[] = [];
+      scene.traverse((o) => {
+        const { visible, frustumCulled } = o;
+        undo.push(() => Object.assign(o, { visible, frustumCulled }));
+        o.visible = true;
+        o.frustumCulled = false;
+      });
+      if (composer) renderer.setRenderTarget(target);
+      renderer.render(scene, camera);
+      renderer.setRenderTarget(before);
+      undo.forEach((f) => f());
+      target.dispose();
+      warming = false;
+      if (opts.reduced) start();
+    },
     onFrame: (fn) => frames.push(fn),
     dispose: () => {
+      // Without this, a stage disposed before its first frame (StrictMode) would keep drawing.
+      clearTimeout(first);
       cancelAnimationFrame(raf);
       ro.disconnect();
       window.removeEventListener('pointermove', onMove);

@@ -1,14 +1,14 @@
 {
  "bridge": "http://127.0.0.1:18088",
- "uid": 10171,
- "at": "2026-11-11T12:05:20.239Z",
+ "uid": 10040,
+ "at": "2026-12-27T12:49:31.840Z",
  "passed": 14,
  "failed": 0,
  "results": [
   {
    "name": "routes: live route table is captured for the contract check",
    "ok": true,
-   "ms": 14,
+   "ms": 8,
    "evidence": {
     "routes": 31
    }
@@ -16,7 +16,7 @@
   {
    "name": "typed catalog: characters / items / weapons / artifacts",
    "ok": true,
-   "ms": 178,
+   "ms": 73,
    "evidence": {
     "characters": 121,
     "weapons": 258,
@@ -27,7 +27,7 @@
   {
    "name": "artifact piece options come from the server and match its rules",
    "ok": true,
-   "ms": 13,
+   "ms": 7,
    "evidence": {
     "mainStats": 15,
     "substatTypes": 10,
@@ -37,17 +37,17 @@
   {
    "name": "authorized write + read-back: give mora, a material and a weapon",
    "ok": true,
-   "ms": 5787,
+   "ms": 19,
    "evidence": {
     "moraDelta": 1234,
     "oreDelta": 7,
-    "weaponGuid": "43684112367620"
+    "weaponGuid": "43121471651889"
    }
   },
   {
    "name": "permission denial: UID in targets.denyUids is refused before anything runs",
    "ok": true,
-   "ms": 5,
+   "ms": 3,
    "evidence": {
     "message": "UID 77777 may not be modified through the bridge (targets in nukva.json).",
     "realAccountProtected": "PERMISSION_DENIED"
@@ -56,13 +56,13 @@
   {
    "name": "invalid ids and unknown players",
    "ok": true,
-   "ms": 2001,
+   "ms": 19,
    "evidence": null
   },
   {
    "name": "invalid artifact configuration is rejected with the exact rule",
    "ok": true,
-   "ms": 1993,
+   "ms": 14,
    "evidence": {
     "details": [
      "SUBSTAT_EQUALS_MAIN",
@@ -74,9 +74,9 @@
   {
    "name": "artifact: create with exact stats, read back, equip by guid, read back on the character",
    "ok": true,
-   "ms": 8305,
+   "ms": 328,
    "evidence": {
-    "guid": "43684112367621",
+    "guid": "43121471651890",
     "rolls": 9,
     "clientSync": true
    }
@@ -84,7 +84,7 @@
   {
    "name": "duplicate execution: same Idempotency-Key applies once; replay is marked",
    "ok": true,
-   "ms": 3696,
+   "ms": 10,
    "evidence": {
     "moraDelta": 500
    }
@@ -92,52 +92,52 @@
   {
    "name": "concurrent requests: 10 distinct writes all apply; 10 copies of one key apply once",
    "ok": true,
-   "ms": 4999,
+   "ms": 31,
    "evidence": {
     "statuses": {
-     "IN_PROGRESS": 9,
-     "ran": 1
+     "ran": 1,
+     "IN_PROGRESS": 6,
+     "replay": 3
     }
    }
   },
   {
    "name": "network interruption: client aborts, retry with the same key does not apply twice",
    "ok": true,
-   "ms": 3000,
+   "ms": 8,
    "evidence": {
-    "firstAttempt": "AbortError",
+    "firstAttempt": "completed",
     "retryReplayed": true
    }
   },
   {
    "name": "inventory full: nothing is added when the batch does not fit",
    "ok": true,
-   "ms": 3000,
+   "ms": 4,
    "evidence": {
-    "weaponsBefore": 3,
-    "error": "Not enough space for 40 ITEM_WEAPON (free: 27 of 30)."
+    "weaponsBefore": 12,
+    "error": "Not enough space for 40 ITEM_WEAPON (free: 18 of 30)."
    }
   },
   {
    "name": "character + world writes read back; client is sent its sync packets",
    "ok": true,
-   "ms": 6308,
+   "ms": 454,
    "evidence": {
     "level": 85,
-    "constellation": 1,
+    "constellation": 3,
     "fetter": 6,
     "worldLevel": 2,
     "syncPackets": [
      "AvatarFetterDataNotify",
-     "PlayerEnterSceneNotify",
-     "AvatarUnlockTalentNotify"
+     "PlayerEnterSceneNotify"
     ]
    }
   },
   {
    "name": "unequip and edit read back",
    "ok": true,
-   "ms": 2693,
+   "ms": 9,
    "evidence": null
   }
  ]

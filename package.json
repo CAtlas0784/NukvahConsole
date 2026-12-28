@@ -20,6 +20,7 @@
   },
   "dependencies": {
     "@fontsource-variable/cinzel": "^5.3.0",
+    "@fontsource-variable/grenze-gotisch": "^6.0.1",
     "@fontsource-variable/jetbrains-mono": "^5.3.0",
     "@fontsource-variable/manrope": "^5.3.0",
     "@fontsource-variable/noto-sans-thai": "^5.3.0",

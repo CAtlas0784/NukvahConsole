@@ -1,14 +1,14 @@
 {
-  "ranAt": "2026-11-11T12:07:45.250Z",
+  "ranAt": "2026-12-27T12:49:30.486Z",
   "bridge": "http://127.0.0.1:18088",
-  "uid": 10171,
+  "uid": 10040,
   "passed": 18,
   "total": 18,
   "results": [
     {
       "name": "server spawn catalog: classification, stack limits, reasons",
       "ok": true,
-      "ms": 179,
+      "ms": 174,
       "evidence": {
         "serverItems": 16981,
         "checked": 11997,
@@ -18,38 +18,38 @@
     {
       "name": "stackable item: added and verified by count",
       "ok": true,
-      "ms": 2373,
+      "ms": 19,
       "evidence": {
-        "before": 7,
-        "after": 107
+        "before": 0,
+        "after": 100
       }
     },
     {
       "name": "stack limit: refused with the addable amount, nothing changes",
       "ok": true,
-      "ms": 5001,
+      "ms": 17,
       "evidence": {
-        "current": 107,
+        "current": 100,
         "limit": 99999
       }
     },
     {
       "name": "currency: Mora added and verified",
       "ok": true,
-      "ms": 2998,
+      "ms": 8,
       "evidence": {
-        "before": 2911,
-        "after": 15256
+        "before": 321,
+        "after": 12666
       }
     },
     {
       "name": "non-stackable weapon: independent instances with level, ascension, refinement",
       "ok": true,
-      "ms": 2318,
+      "ms": 315,
       "evidence": {
         "guids": [
-          "43684112367656",
-          "43684112367657"
+          "43121471651878",
+          "43121471651879"
         ],
         "storeItemChangeNotify": 2
       }
@@ -57,7 +57,7 @@
     {
       "name": "weapon rules: ascension, level cap and refinement per weapon",
       "ok": true,
-      "ms": 4683,
+      "ms": 27,
       "evidence": {
         "allowedAt50": [
           2,
@@ -69,7 +69,7 @@
     {
       "name": "multiple items in one request, all read back",
       "ok": true,
-      "ms": 6999,
+      "ms": 14,
       "evidence": {
         "lines": 3
       }
@@ -77,7 +77,7 @@
     {
       "name": "invalid item ids and unsupported items: refused, nothing applied",
       "ok": true,
-      "ms": 1999,
+      "ms": 12,
       "evidence": {
         "avatarCard": 1002,
         "consumedOnGain": 2001
@@ -86,7 +86,7 @@
     {
       "name": "unlocks: namecard and glider verified on the player, second give refused",
       "ok": true,
-      "ms": 3004,
+      "ms": 16,
       "evidence": {
         "namecard": 210002,
         "glider": 140002
@@ -95,7 +95,7 @@
     {
       "name": "unauthorized UIDs are refused",
       "ok": true,
-      "ms": 5,
+      "ms": 3,
       "evidence": {
         "denied": [
           10004,
@@ -106,17 +106,17 @@
     {
       "name": "duplicate request with the same Idempotency-Key is applied once",
       "ok": true,
-      "ms": 2992,
+      "ms": 10,
       "evidence": {
-        "before": 117,
-        "after": 124,
+        "before": 110,
+        "after": 117,
         "replayed": "true"
       }
     },
     {
       "name": "furniture: store a supported stack and refuse a zero-capacity item before applying the batch",
       "ok": true,
-      "ms": 3999,
+      "ms": 14,
       "evidence": {
         "stored": 360101,
         "rejected": 360001
@@ -125,17 +125,17 @@
     {
       "name": "capacity: weapon tab and furniture tab full -> INVENTORY_FULL, nothing added",
       "ok": true,
-      "ms": 6000,
+      "ms": 318,
       "evidence": {
-        "weaponTab": 8,
-        "weaponError": "Not enough space for 50 ITEM_WEAPON (free: 22 of 30).",
+        "weaponTab": 7,
+        "weaponError": "Not enough space for 50 ITEM_WEAPON (free: 23 of 30).",
         "furniture": "Not enough space for 5 ITEM_FURNITURE (free: 4 of 5)."
       }
     },
     {
       "name": "character unlock with level, ascension, constellation and talents",
       "ok": true,
-      "ms": 4311,
+      "ms": 325,
       "evidence": {
         "avatarId": 10000096,
         "name": "Arlecchino",
@@ -145,7 +145,7 @@
     {
       "name": "character modification: ascension at a breakpoint, invalid ascension, undo",
       "ok": true,
-      "ms": 3820,
+      "ms": 144,
       "evidence": {
         "breakpoint": "80/80 <-> 80/90",
         "undo": "ok"
@@ -163,16 +163,16 @@
     {
       "name": "weapon creation and equipment: compatible only, read back in the slot",
       "ok": true,
-      "ms": 9168,
+      "ms": 339,
       "evidence": {
-        "equipped": "43684112367665",
+        "equipped": "43121471651887",
         "avatarEquipChangeNotify": true
       }
     },
     {
       "name": "one-click max respects the weapon own cap (1-star: Lv70 R1)",
       "ok": true,
-      "ms": 4709,
+      "ms": 24,
       "evidence": {
         "avatar": 10000002,
         "hero": 10000096,

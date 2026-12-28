@@ -224,8 +224,8 @@ export function SummaryTab({ ctx }: { ctx: TabCtx }) {
         </div>
       </div>
 
-      <div className="grid gap-5 rounded-2xl border border-line bg-abyss/50 p-4 md:grid-cols-[220px_1fr]" style={{ backgroundImage: `radial-gradient(90% 60% at 0% 0%, ${elementColor(character.element)}22, transparent 70%)` }}>
-        <div className="flex flex-col items-center gap-3 text-center md:items-start md:text-left">
+      <div className="grid gap-5 rounded-2xl border border-line bg-abyss/50 p-4 xl:grid-cols-[220px_minmax(0,1fr)]" style={{ backgroundImage: `radial-gradient(90% 60% at 0% 0%, ${elementColor(character.element)}22, transparent 70%)` }}>
+        <div className="flex flex-col items-center gap-3 text-center xl:items-start xl:text-left">
           <Artwork icon={character.icon} name={character.name.en} element={character.element} rarity={character.rarity} size={160} rounded="rounded-3xl" />
           <div className="font-display text-xl text-ivory">{name}</div>
           <RarityStars rarity={character.rarity} size={12} />
@@ -249,13 +249,13 @@ export function SummaryTab({ ctx }: { ctx: TabCtx }) {
             </div>
           )}
         </div>
-        <div className="space-y-4">
-          <ul className="grid gap-3 sm:grid-cols-2">
+        <div className="min-w-0 space-y-4">
+          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
             {SLOTS.map((s) => {
               const a = bySlot.get(s);
               const info = a ? ctx.pieces.get(a.itemId) : undefined;
               return (
-                <li key={s} className="flex items-center gap-3 rounded-xl border border-line bg-white/[0.03] p-2.5">
+                <li key={s} className="flex min-w-0 items-center gap-3 rounded-xl border border-line bg-white/[0.03] p-2.5">
                   <Artwork icon={info?.piece.icon} name={a ? pieceName(ctx, t, a.itemId) : slotLabel(t, s)} rarity={info?.piece.rarity ?? 0} size={52} rounded="rounded-xl" />
                   <div className="min-w-0">
                     <div className="text-[11px] text-dim">{slotLabel(t, s)}</div>

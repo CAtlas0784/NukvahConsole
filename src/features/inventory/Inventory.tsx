@@ -80,7 +80,7 @@ function OwnedInventory() {
               <tr key={i.guid} className="border-t border-white/[0.04] hover:bg-white/[0.02]">
                 <td className="px-4 py-2 font-mono text-xs text-pale">{i.itemId}</td>
                 <td className="px-4 py-2 text-ivory">{names.get(i.itemId) ?? '—'}</td>
-                <td className="px-4 py-2 text-xs text-mist">{i.type.replace('ITEM_', '').toLowerCase()}{i.level > 1 ? ` · Lv${i.level}` : ''}{i.refinement ? ` · R${i.refinement}` : ''}</td>
+                <td className="px-4 py-2 text-xs text-mist">{i.type.replace('ITEM_', '').toLowerCase()}{i.level > 1 ? (i.type === 'ITEM_RELIQUARY' ? ` · +${i.level - 1}` : ` · Lv${i.level}`) : ''}{i.refinement ? ` · R${i.refinement}` : ''}</td>
                 <td className="px-4 py-2 text-right font-mono text-ivory">{t.num(i.count)}</td>
               </tr>
             ))}

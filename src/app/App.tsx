@@ -4,6 +4,7 @@ import { MotionConfig } from 'motion/react';
 import { AppShell } from '@/components/layout/AppShell';
 import { CelestialBackdrop } from '@/components/fx/CelestialBackdrop';
 import { Intro } from '@/features/intro/Intro';
+import { CutsceneIntro } from '@/features/intro/CutsceneIntro';
 import { shouldAutoPlay, useIntro } from '@/stores/intro';
 import { installReactor } from '@/lib/reactor';
 import { SkeletonGrid } from '@/components/ui/Primitives';
@@ -54,7 +55,8 @@ export function App() {
   return (
     <MotionConfig reducedMotion={reduced ? 'always' : 'never'}>
       {ambient && <CelestialBackdrop />}
-      {introScript && <Intro script={introScript} onDone={introDone} />}
+      {introScript &&
+        (introScript.cutscene ? <CutsceneIntro onDone={introDone} /> : <Intro script={introScript} onDone={introDone} />)}
       <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, '') || '/'}>
         {mode === 'gate' ? (
           restoring ? null : <Gate />

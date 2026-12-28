@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { BookmarkPlus, CheckCircle2, FolderOpen, Hammer, Search, Shirt } from 'lucide-react';
 import { useT } from '@/i18n';
 import { byId, useCatalog } from '@/data/catalog';
@@ -45,6 +45,7 @@ export function WeaponForge({ initial, initialType, equipTo }: { initial: number
   const [spec, setSpec] = useState<OperationSpec<unknown> | null>(null);
   const [created, setCreated] = useState<{ weapon: Weapon; guids: string[]; label: string } | null>(null);
   const [presetsOpen, setPresetsOpen] = useState(false);
+  const panelRef = useRef<HTMLElement>(null);
 
   const caps = selected?.ascensionCaps?.length ? selected.ascensionCaps : WEAPON_CAPS_90;
   const maxRef = selected?.maxRefinement ?? 5;
@@ -138,7 +139,7 @@ export function WeaponForge({ initial, initialType, equipTo }: { initial: number
   };
 
   return (
-    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_420px]">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_420px]">
       <div className="min-w-0">
         <div className="panel mb-4 space-y-3 p-4">
           <div className="relative">
@@ -169,10 +170,16 @@ export function WeaponForge({ initial, initialType, equipTo }: { initial: number
         ) : list.length === 0 ? (
           <EmptyState title={t('search.empty', { q: query })} />
         ) : (
-          <ul className="grid grid-cols-[repeat(auto-fill,minmax(250px,1fr))] gap-2.5">
+          <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,250px),1fr))] gap-2.5">
             {list.map((w) => (
               <li key={w.id}>
-                <button onClick={() => choose(w)} className={`panel panel-interactive tilt flex w-full items-center gap-3 p-3 text-left ${selected?.id === w.id ? 'ring-1 ring-gold/60' : ''}`}>
+                <button
+                  onClick={() => {
+                    choose(w);
+                    // Stacked layout: the editor sits above the list, out of sight of the tapped row.
+                    if (window.matchMedia('(max-width: 1023px)').matches) panelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                  }}
+                  className={`panel panel-interactive tilt flex w-full items-center gap-3 p-3 text-left ${selected?.id === w.id ? 'ring-1 ring-gold/60' : ''}`}>
                   <Artwork icon={w.icon} name={w.name.en} rarity={w.rarity} size={48} rounded="rounded-xl" />
                   <div className="min-w-0 flex-1">
                     <div className="truncate text-sm text-ivory">{t.loc(w.name)}</div>
@@ -190,7 +197,7 @@ export function WeaponForge({ initial, initialType, equipTo }: { initial: number
         )}
       </div>
 
-      <aside className="space-y-4 lg:sticky lg:top-24 lg:max-h-[calc(100dvh-7rem)] lg:self-start lg:overflow-y-auto lg:pr-1">
+      <aside ref={panelRef} className="scroll-mt-20 space-y-4 max-lg:order-first lg:sticky lg:top-24 lg:max-h-[calc(100dvh-7rem)] lg:self-start lg:overflow-y-auto lg:pr-1">
         <Panel corners className="p-6">
           {!selected ? (
             <EmptyState icon={<Hammer size={22} />} title={t('armory.pickWeapon')}>
