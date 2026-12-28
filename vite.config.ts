@@ -59,7 +59,7 @@ function localGameAssets(): Plugin {
 /**
  * Serves character models read from the owner's own game files (`.cache/models`) at
  * `/local-models/` for `vite dev` and `vite preview` only. Like the icons they are git-ignored and
- * never enter `dist/`; without them the scenes use the figures sculpted in code.
+ * never enter `dist/`; without them the scenes use our own figures from `public/cast`.
  */
 function localModels(): Plugin {
   const dir = path.resolve(import.meta.dirname, '.cache/models');

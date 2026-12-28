@@ -58,17 +58,34 @@ export function buildHall(props: Props) {
   root.add(new THREE.Mesh(new THREE.CircleGeometry(880, 48).rotateX(-PI / 2), wet));
 
   /* columns */
-  const plainStone = masonry(null, hallAir);
+  const plainStone = masonry(null, hallAir, 0.19);
+  const drum = masonry(null, hallAir, 14);
+  /** Half columns standing round a shaft of radius `r`. */
+  const engaged = (count: number, r: number, thick: number, from: number, to: number) => range(count).map((i) => {
+    const a = (i / count) * PI * 2;
+    return plain(new THREE.CylinderGeometry(thick, thick, to - from, 8, 1, true).translate(cos(a) * r, (from + to) / 2, sin(a) * r));
+  });
+  /** A plinth of flat sides under a round column. */
+  const plinth = (sides: number, r: number, from: number, to: number) => plain(new THREE.CylinderGeometry(r * 0.96, r, to - from, sides).translate(0, (from + to) / 2, 0));
   const great: [number, number, number][] = [[-50, -42, 0.2], [56, -30, 1.1], [-74, -112, 2], [78, -104, 0.7], [-30, -165, 1.6], [66, 46, 0.4], [-60, 40, 2.4], [18, 88, 1.3]];
   const slim: [number, number][] = range(12).map((i) => [(i % 2 ? 1 : -1) * (24 + 3 * rnd(i)), -58 - 21 * Math.floor(i / 2)]);
-  const ringed = lathe([[13, 0], [13, 5], [10.5, 7], [9, 9], [8.6, 46], [11.5, 49], [11.5, 52], [9.5, 54], [12.5, 57], [12.5, 61], [9, 64], [8, 68], [8, 170]]);
+  const ringed = merge([
+    plinth(8, 14.6, 0, 3), plinth(8, 13.4, 3, 6),
+    lathe([[12.4, 6], [12.6, 6.8], [11.4, 7.8], [11.7, 8.8], [9.6, 10.6], [8.2, 12], [8, 24], [9.4, 24.6], [9.4, 26], [8, 26.6], [7.8, 44], [10.4, 45.4], [10.4, 47], [11.6, 48], [11.6, 50.2], [8.2, 50.8], [8.2, 57.4], [11.8, 58], [12.8, 59.4], [12.8, 62], [11.4, 62.8], [11.4, 64], [8.8, 66], [7.4, 69], [7.3, 96], [9, 97], [9, 99.4], [7.2, 100.4], [7.2, 170]]),
+    ...engaged(10, 8.3, 1.25, 11, 45), ...engaged(16, 10.6, 0.55, 50.2, 58), ...engaged(8, 7.4, 1.1, 68, 97),
+  ]);
+  const shaft = merge([
+    plinth(6, 4.8, 0, 2),
+    lathe([[4.3, 2], [4.3, 3.2], [3.6, 4], [3.8, 4.8], [2.7, 6], [2.5, 38], [3.1, 38.6], [3.1, 39.6], [2.6, 40], [2.9, 41], [4.1, 42.6], [4.1, 45], [3.3, 45.6], [2.5, 47.5], [2.4, 100]]),
+    ...engaged(6, 2.6, 0.5, 5.4, 39),
+  ]);
   great.forEach(([x, z, turn]) => {
     let column: THREE.Object3D;
     if (props.towerD) {
       column = props.towerD.clone();
       column.scale.setScalar(METRE * 1.15);
       column.position.y = 25.6 * METRE * 1.15 - 2;
-    } else column = inked(ringed, plainStone, null);
+    } else column = inked(ringed, drum, null);
     column.position.x = x;
     column.position.z = z;
     column.rotation.y = turn;
@@ -80,7 +97,7 @@ export function buildHall(props: Props) {
       column = props.pillarD.clone();
       column.scale.setScalar(METRE);
       column.position.y = 21 * METRE - 1;
-    } else column = inked(lathe([[4.2, 0], [4.2, 3], [3, 5], [2.8, 40], [3.6, 42], [3.6, 45], [2.7, 47], [2.6, 100]]), plainStone, null);
+    } else column = inked(shaft, drum, null);
     column.position.x = x;
     column.position.z = z;
     column.rotation.y = i * 0.7;

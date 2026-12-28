@@ -71,6 +71,16 @@ Sources evaluated and not used:
 - **genshindev/api** (genshin.jmp.blue, OSL-3.0): newest content is from mid-2025, with no 6.x/7.x
   characters, so it is too old for 7.2.
 
+## The characters of the opening
+
+`public/cast` holds nine figures (eight characters and the spear) modelled and painted for this project by the
+programs in `scripts/sculpt`. They contain no mesh, texture or animation from the game. They were made by looking at
+pictures of the characters, whose design belongs to HoYoverse; this is unofficial fan work.
+
+A computer that holds the owner's own game models in `.cache/models` shows those in `npm run dev` and
+`npm run preview` instead. That folder is git-ignored and never enters `dist/`. `scripts/cast.test.mjs` checks what is
+shipped.
+
 ## Third-party code
 
 Fonts: Cinzel, Manrope, Noto Sans Thai, JetBrains Mono (SIL Open Font License, via Fontsource).

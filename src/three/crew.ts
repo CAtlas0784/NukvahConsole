@@ -236,8 +236,9 @@ export function hover(paimon: Rig, by: Rig | undefined, press: number, blast: nu
     paimon.root.rotation.set(0, by.root.rotation.y, 0);
   }
   paimon.root.position.copy(near).setY(near.y + 0.06 * sin(t * 2.1));
-  // She was modelled curled up; this straightens her.
-  paimon.begin().turn('Neck', -0.85 + 0.35 * strain).turn('Head', -0.85 + 0.35 * strain).turn('Bip001', 0.05 + 0.6 * strain, 0, 0.05 * sin(t * 1.3));
+  // The game's Paimon was modelled curled up and has to be straightened; ours floats upright already.
+  const curl = paimon.curled ? -0.85 : 0;
+  paimon.begin().turn('Neck', curl + 0.35 * strain).turn('Head', curl + 0.35 * strain).turn('Bip001', 0.05 + 0.6 * strain, 0, 0.05 * sin(t * 1.3));
   for (const [side, x] of [['L', 1], ['R', -1]] as const) {
     const flap = 0.02 * sin(t * 3 + x);
     paimon.reach('Arm', side, [x * (0.2 - 0.12 * strain), 0.5 + flap, 0.08 + 0.16 * strain], [x, -0.4, -0.6]);

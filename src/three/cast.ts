@@ -1,12 +1,14 @@
 import * as THREE from 'three';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { createSprings, type Springs } from './springs';
 import { castLight, dress } from './toon';
 
 /**
- * The real characters, when they are on this computer. `.cache/models` is git-ignored and is served
- * by `vite dev` / `vite preview` only, so a deployed build never has them and keeps the sculpted
- * figures. Every rig is posed in code; hair, skirts and ribbons follow by simulation.
+ * The characters. Our own sculptures (`public/cast`, made by `scripts/sculpt`) go everywhere. A computer
+ * that holds the owner's game models in the git-ignored `.cache/models` shows those instead; they are
+ * served by `vite dev` / `vite preview` only. Both share bone names, so every rig is posed by the same
+ * code; hair, skirts and ribbons follow by simulation.
  */
 
 export const NAMES = ['anastasya', 'meta', 'pierro', 'aether', 'lumine', 'paimon', 'danica', 'vesna', 'asmoday'] as const;
@@ -38,6 +40,7 @@ export class Rig {
   private springs: Springs;
   readonly materials: THREE.ShaderMaterial[];
   private shown = false;
+  private bent?: boolean;
 
   constructor(name: Name, scene: THREE.Object3D, textures: (file: string) => THREE.Texture) {
     this.model = scene;
@@ -75,6 +78,16 @@ export class Rig {
     const o = this.bones.get(name) ?? this.bones.get(`Bip001 ${name}`);
     if (!o) throw new Error(`${this.root.name} has no bone ${name}`);
     return o;
+  }
+
+  /** Whether the head was modelled bent far forward over the chest. */
+  get curled(): boolean {
+    if (this.bent === undefined) {
+      this.begin();
+      const line = this.at('Head', this.root).sub(this.at('Neck', this.root));
+      this.bent = line.z > line.y;
+    }
+    return this.bent;
   }
 
   /** Back to the rest pose; every frame's pose is built from here. */
@@ -197,19 +210,24 @@ export class Rig {
   }
 }
 
-/** True on the machine that holds the model cache; a public site never even asks. */
-export const local = () => import.meta.env.DEV || ['localhost', '127.0.0.1'].includes(location.hostname);
+/** True on the machine that may hold the model cache; a public site never even asks. `?own` shows the site's own sculptures there too. */
+export const local = () => (import.meta.env.DEV || ['localhost', '127.0.0.1'].includes(location.hostname)) && !new URLSearchParams(location.search).has('own');
+
+/** What a folder of models holds, by its index. */
+export const listing = (base: string): Promise<string[]> =>
+  fetch(`${base}index.json`).then((r) => (r.ok && r.headers.get('content-type')?.includes('json') ? r.json() : []), () => []);
 
 export async function loadCast(names: readonly Name[]): Promise<Cast> {
-  if (!local()) return {};
-  const base = `${import.meta.env.BASE_URL}local-models/`;
-  const listed: string[] = await fetch(`${base}index.json`).then((r) => (r.ok && r.headers.get('content-type')?.includes('json') ? r.json() : []), () => []);
-  const loader = new GLTFLoader();
+  const root = import.meta.env.BASE_URL;
+  const [real, own] = await Promise.all([local() ? listing(`${root}local-models/`) : Promise.resolve<string[]>([]), listing(`${root}cast/`)]);
+  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   const images = new THREE.TextureLoader();
   const pending: Promise<unknown>[] = [];
   const cast: Cast = {};
   await Promise.all(
-    names.filter((n) => listed.includes(n)).map(async (name) => {
+    names.map(async (name) => {
+      const base = real.includes(name) ? `${root}local-models/` : own.includes(name) ? `${root}cast/` : null;
+      if (!base) return;
       try {
         const gltf = await loader.loadAsync(`${base}${name}.glb`);
         const seen = new Map<string, THREE.Texture>();

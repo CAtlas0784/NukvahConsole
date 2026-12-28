@@ -745,8 +745,12 @@ export function buildTsaritsa(renderer: THREE.WebGLRenderer, cast: Cast = {}, pr
   heartGlowSprite.scale.setScalar(0.6);
   if (!props.spike) sword.add(heartGlowSprite);
   // The thicket of ice that springs up where it is planted.
-  const growth = props.spike?.getObjectByName('EquipObj_Ani_Quest_SnezhnayaSpike_Crystal');
-  const halo5 = props.spike?.getObjectByName('EquipObj_Ani_Quest_SnezhnayaSpike_Ring');
+  let growth: THREE.Object3D | undefined;
+  let halo5: THREE.Object3D | undefined;
+  props.spike?.traverse((o) => {
+    if (/Spike_Crystal$/.test(o.name)) growth = o;
+    if (/Spike_Ring$/.test(o.name)) halo5 = o;
+  });
   const swordAt = new THREE.Vector3(-0.66, DAIS + 2.5, -0.02);
   dais.position.set(swordAt.x, 0, swordAt.z);
   group.add(sword);

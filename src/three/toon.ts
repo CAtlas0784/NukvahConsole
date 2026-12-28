@@ -132,6 +132,9 @@ const BODY = /* glsl */ `
     float al = 1.0;
     #ifdef GAUZE
       al = 0.38 + 0.5 * pow(edge, 1.6); c = mix(c, vec3(0.82, 0.92, 1.0), 0.18);
+      #ifdef EMISSIVE
+        al = max(al, tex.a); // woven lines
+      #endif
     #endif
     gl_FragColor = vec4(safe(c), al);
   }`;
@@ -278,7 +281,7 @@ export function dress(who: string, scene: THREE.Object3D, load: (file: string) =
         fragmentShader = NIGHT;
         const mantle = /Dress/.test(source.name);
         on('LACE', mantle && has.HAS_UV1);
-        Object.assign(uniforms, { uNear: map('_ParallaxV2Tex', true), uDeep: map('_ParallaxV2Tex2', true), uMask: map(mantle ? '_MetatronDecalMaskTex' : '_ParallaxV2MaskTex'), uLines: { value: load('Monster_Metatron_S01_Mask_Rgba_Tex_Diffuse.png') }, uBlend: { value: 0.94 }, uLace: { value: 1 } });
+        Object.assign(uniforms, { uNear: map('_ParallaxV2Tex', true), uDeep: map('_ParallaxV2Tex2', true), uMask: map(mantle ? '_MetatronDecalMaskTex' : '_ParallaxV2MaskTex'), uLines: { value: load(tex._Constellations?.file ?? 'Monster_Metatron_S01_Mask_Rgba_Tex_Diffuse.png') }, uBlend: { value: 0.94 }, uLace: { value: 1 } });
       } else {
         on('HAS_LM', tex._LightMapTex);
         on('HAS_RAMP', tex._PackedShadowRampTex);

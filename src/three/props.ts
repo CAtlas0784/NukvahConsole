@@ -1,10 +1,12 @@
 import * as THREE from 'three';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { local } from './cast';
+import { listing, local } from './cast';
 
 /**
- * Real set pieces, under the same rule as the characters in `cast.ts`: they exist only on a computer
- * that holds the model cache, and every scene keeps a sculpted stand-in. Sizes are the game's metres.
+ * Set pieces, under the same rule as the characters in `cast.ts`: our own sculpture where there is one,
+ * the game's only on a computer that holds the model cache. A scene draws its own form of whatever is
+ * missing. Sizes are the game's metres.
  */
 export const PROPS = ['spike', 'castle2', 'towerD', 'pillarD'] as const;
 export type Prop = (typeof PROPS)[number];
@@ -17,22 +19,32 @@ export const hallAir = { uHaze: { value: new THREE.Color(0.066, 0.18, 0.49) }, u
 type Air = typeof air;
 
 const vertex = /* glsl */ `
-  varying vec2 u; varying vec3 n, w;
+  varying vec2 u; varying vec3 n, w, o;
   void main() {
-    u = uv; n = normalize(mat3(modelMatrix) * normal);
+    u = uv; o = position; n = normalize(mat3(modelMatrix) * normal);
     vec4 p = modelMatrix * vec4(position, 1.0); w = p.xyz; gl_Position = projectionMatrix * viewMatrix * p;
   }`;
 
-/** Masonry as it is painted from afar: its own texture, two tones of light, and air in front of it. */
-export const masonry = (map: THREE.Texture | null, around: Air = air) =>
+/**
+ * Masonry as it is painted from afar: its own texture, two tones of light, and air in front of it.
+ * Without a texture it is laid in courses: `blocks` of them round a column, or, below one, to a metre of wall.
+ */
+export const masonry = (map: THREE.Texture | null, around: Air = air, blocks = 0) =>
   new THREE.ShaderMaterial({
     side: THREE.DoubleSide,
-    uniforms: { ...around, map: { value: map }, uMap: { value: map ? 1 : 0 } },
+    uniforms: { ...around, map: { value: map }, uMap: { value: map ? 1 : 0 }, uBlocks: { value: blocks } },
     vertexShader: vertex,
     fragmentShader: /* glsl */ `
-      varying vec2 u; varying vec3 n, w; uniform sampler2D map; uniform vec3 uHaze; uniform float uThick, uDim, uFog, uMap;
+      varying vec2 u; varying vec3 n, w, o; uniform sampler2D map; uniform vec3 uHaze; uniform float uThick, uDim, uFog, uMap, uBlocks;
       void main() {
         vec3 t = mix(vec3(0.3, 0.33, 0.4), pow(texture2D(map, u).rgb, vec3(2.2)), uMap); vec3 m = normalize(n) * (gl_FrontFacing ? 1.0 : -1.0);
+        if (uBlocks > 0.0 && abs(m.y) < 0.7) {
+          float row = floor(w.y / 2.3); float along = uBlocks > 1.0 ? atan(o.x, o.z) / 6.2832 : dot(w.xz, normalize(vec2(m.z, -m.x) + 1e-5));
+          vec2 q = vec2(along * uBlocks + 0.5 * mod(row, 2.0), w.y / 2.3); vec2 e = 0.5 - abs(fract(q) - 0.5);
+          float clear = 1.0 - smoothstep(0.04, 0.3, fwidth(q.y));
+          float seam = max(smoothstep(0.07, 0.02, e.y), smoothstep(0.035, 0.01, e.x)); float tone = fract(sin(dot(floor(q), vec2(12.9, 78.2))) * 43758.5);
+          t *= mix(1.0, (0.9 + 0.2 * tone) * (1.0 - 0.34 * seam), clear);
+        }
         float l = smoothstep(-0.15, 0.55, dot(m, normalize(vec3(-0.55, 0.6, 0.5))));
         vec3 c = t * mix(vec3(0.3, 0.44, 0.95), vec3(1.2, 1.3, 1.5), l);
         c += vec3(0.75, 0.86, 1.0) * smoothstep(0.55, 0.9, m.y) * 0.25;
@@ -60,14 +72,15 @@ export const ice = (map: THREE.Texture | null, glow: number, tint = 0x4a9bf0) =>
   });
 
 export async function loadProps(names: readonly Prop[]): Promise<Props> {
-  if (!local()) return {};
-  const base = `${import.meta.env.BASE_URL}local-models/`;
-  const listed: string[] = await fetch(`${base}index.json`).then((r) => (r.ok && r.headers.get('content-type')?.includes('json') ? r.json() : []), () => []);
-  const loader = new GLTFLoader();
+  const root = import.meta.env.BASE_URL;
+  const [real, own] = await Promise.all([local() ? listing(`${root}local-models/`) : Promise.resolve<string[]>([]), listing(`${root}cast/`)]);
+  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   const images = new THREE.TextureLoader();
   const out: Props = {};
   await Promise.all(
-    names.filter((n) => listed.includes(n)).map(async (name) => {
+    names.map(async (name) => {
+      const base = real.includes(name) ? `${root}local-models/` : own.includes(name) ? `${root}cast/` : null;
+      if (!base) return;
       try {
         const { scene } = await loader.loadAsync(`${base}${name}.glb`);
         const made = new Map<string, Promise<THREE.Material>>();
@@ -76,6 +89,7 @@ export async function loadProps(names: readonly Prop[]): Promise<Props> {
         scene.traverse((o) => {
           const mesh = o as THREE.Mesh;
           if (!mesh.isMesh) return;
+          mesh.frustumCulled = false;
           const raw = mesh.material as THREE.Material;
           if (/Shadow/i.test(raw.name) || /Shadow/i.test(o.name)) return void drop.push(o);
           const tex = (raw.userData.tex ?? {}) as Record<string, { file: string }>;
