@@ -74,4 +74,8 @@ Sources evaluated and not used:
 ## Third-party code
 
 Fonts: Cinzel, Manrope, Noto Sans Thai, JetBrains Mono (SIL Open Font License, via Fontsource).
+Opening score and effects (`src/assets/opening.m4a`): written for this project, with no music or audio from
+the game. Played with samples from Sonatina Symphonic Orchestra (Mattias Westlund and contributors,
+CC Sampling Plus 1.0; its CC BY-SA horn sustains are not used) and VSCO 2 Community Edition (Versilian
+Studios, CC0).
 Icons: Lucide (ISC). Libraries: see `package.json` (all MIT/ISC).

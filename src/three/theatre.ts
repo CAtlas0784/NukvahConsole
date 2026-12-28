@@ -18,6 +18,10 @@ export interface Audience {
   onOpeningEnd?: () => void;
   /** Called when M.E.T.A's title should appear and when it should go. */
   onTitle?: (shown: boolean) => void;
+  /** Called every frame of the cutscene with its own time in seconds, for the music to follow. */
+  onTime?: (t: number) => void;
+  /** The cutscene does not start before this settles. */
+  ready?: Promise<void>;
 }
 
 /**
@@ -119,7 +123,7 @@ function open(opening: boolean, audience: Audience, reduced: boolean): Show {
     };
     const restingHeavenX = () => (canvas.clientWidth > 1200 ? 3.4 : stage.camera.aspect > 1.2 ? 1.7 : 2.3);
 
-    await stage.warm();
+    await Promise.all([stage.warm(), opening ? audience.ready : undefined]);
     if (gone) return;
     let began = -1;
     let rested = -1;
@@ -136,6 +140,7 @@ function open(opening: boolean, audience: Audience, reduced: boolean): Show {
       world.heaven.position.x = restingHeavenX();
       if (playing && film) {
         const t = Math.min(elapsed, END);
+        show.audience.onTime?.(t);
         ({ act, grade, lower } = film.direct(t, loop, camera, rest));
         if (t < CUTS[CUTS.length - 1]) world.heaven.position.x = 3.4; // the shots are framed around this
         world.group.visible = !!act;

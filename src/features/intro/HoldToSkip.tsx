@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useT } from '@/i18n';
 
 /** Hidden after this long without the pointer moving. */
@@ -10,7 +10,7 @@ const HOLD_MS = 900;
  * Skip control for cutscenes that a stray tap cannot trigger. Moving the mouse or touching the
  * screen only reveals it; skipping takes a deliberate hold, by pointer or keyboard.
  */
-export function HoldToSkip({ onSkip }: { onSkip: () => void }) {
+export function HoldToSkip({ onSkip, children }: { onSkip: () => void; /** Other controls, shown and hidden along with this one. */ children?: (shown: boolean) => ReactNode }) {
   const t = useT();
   const [shown, setShown] = useState(false);
   const [holding, setHolding] = useState(false);
@@ -68,6 +68,7 @@ export function HoldToSkip({ onSkip }: { onSkip: () => void }) {
 
   return (
     <div className={`absolute inset-0 ${shown ? '' : 'cursor-none'}`}>
+      {children?.(shown)}
       <button
         type="button"
         className="absolute right-6 bottom-6 flex touch-none items-center gap-3 rounded-full bg-[#061a4a]/55 py-2 pr-5 pl-2 text-sm font-medium text-white select-none"

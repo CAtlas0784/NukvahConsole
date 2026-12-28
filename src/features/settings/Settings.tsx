@@ -60,6 +60,10 @@ export default function Settings() {
             </div>
           </div>
           <label className="flex items-center justify-between gap-4 rounded-xl border border-line px-4 py-3">
+            <span className="text-sm text-ivory">{t('settings.introSound')}</span>
+            <input type="checkbox" className="h-4 w-4 accent-[#e2c27d]" checked={s.introSound} onChange={(e) => s.set({ introSound: e.target.checked })} />
+          </label>
+          <label className="flex items-center justify-between gap-4 rounded-xl border border-line px-4 py-3">
             <span className="text-sm text-ivory">{t('settings.ambient')}</span>
             <input type="checkbox" className="h-4 w-4 accent-[#e2c27d]" checked={s.ambient} onChange={(e) => s.set({ ambient: e.target.checked })} />
           </label>
@@ -123,6 +127,13 @@ export default function Settings() {
             <p className="flex gap-2 text-sm leading-relaxed text-mist">
               <Info size={15} className="mt-0.5 shrink-0 text-gold" />
               {t('settings.aboutText')}
+            </p>
+            <p className="mt-3 text-xs leading-relaxed text-mist">
+              {t('settings.scoreCredit')}{' '}
+              <a className="underline" href="https://github.com/peastman/sso" target="_blank" rel="noreferrer">Sonatina Symphonic Orchestra</a>
+              {' (Mattias Westlund, '}
+              <a className="underline" href="https://creativecommons.org/licenses/sampling+/1.0/" target="_blank" rel="noreferrer">CC Sampling Plus 1.0</a>
+              {'), VSCO 2 Community Edition (Versilian Studios, CC0)'}
             </p>
             {meta.data && (
               <p className="mt-3 font-mono text-[11px] text-dim">

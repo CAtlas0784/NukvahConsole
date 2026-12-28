@@ -12,6 +12,8 @@ interface SettingsState {
   ambient: boolean;
   assetBase: string;
   introMode: IntroMode;
+  /** Music and effects in the intro cinematic. */
+  introSound: boolean;
   /** Last intro version watched (for introMode 'version'). */
   introSeen: string;
   set: (patch: Partial<Omit<SettingsState, 'set'>>) => void;
@@ -36,6 +38,7 @@ export const useSettings = create<SettingsState>()(
       ambient: true,
       assetBase: (import.meta.env.VITE_ASSET_BASE_URL as string | undefined)?.replace(/\/+$/, '') ?? '',
       introMode: 'session',
+      introSound: true,
       introSeen: '',
       set: (patch) => set(patch),
     }),

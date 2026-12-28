@@ -3,11 +3,11 @@ import { attend, type Audience } from '@/three/theatre';
 import { useReducedMotionPref } from '@/lib/motion';
 
 /** The version 7.3 world: the opening cutscene and the resting login backdrop. Lazy-loaded (three.js). */
-export default function TsaritsaScene({ state, onOpeningEnd, onTitle }: Audience) {
+export default function TsaritsaScene(props: Audience) {
   const host = useRef<HTMLDivElement>(null);
-  const audience = useRef<Audience>({ state, onOpeningEnd, onTitle });
+  const audience = useRef<Audience>({ ...props });
   // One object for the whole visit, so the running scene always reads the newest props.
-  Object.assign(audience.current, { state, onOpeningEnd, onTitle });
+  Object.assign(audience.current, props);
   const reduced = useReducedMotionPref();
 
   useEffect(() => {
