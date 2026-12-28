@@ -1,3 +1,4 @@
+import { T } from './edit';
 import * as THREE from 'three';
 import { CLEAN, type Grade } from './grade';
 import { glowTexture, merge, NOISE, range, rnd, type Vec3 } from './cel';
@@ -9,7 +10,7 @@ import { glowTexture, merge, NOISE, range, rnd, type Vec3 } from './cel';
  * in seconds as measured from the footage (its 4273.4 is 0 here).
  */
 
-export const T = { space: 0, caged: 2.5, poseB: 3.95, poseC: 4.45, dive: 5.25, hall: 6.35, anemo: 7.75, pyro: 9.42, geo: 11.25, clash: 12.55, hands: 15.85, clock: 17.42, horizon: 18.12, trails: 18.6, world: 21.95, end: 25.2 };
+export { T };
 
 /** Blows of the clash: when each lands, and which element strikes. */
 const BLOWS: [at: number, which: number][] = [[13.28, 0], [13.92, 1], [14.66, 2], [15.12, 5], [15.52, 3]];

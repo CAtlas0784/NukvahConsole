@@ -202,8 +202,8 @@ function embody(rig: Rig) {
       if (hug) rig.face({ Eye_WinkB_L: 1, Eye_WinkB_R: 1, Brow_Trouble_L: 0.6, Brow_Trouble_R: 0.6, Mouth_Smile01: 0.45 });
       else if (pose.kind === 'faces') rig.face({ Brow_Trouble_L: 1, Brow_Trouble_R: 1, Eye_Wail: 0.3, Mouth_Smile01: 0.35, Mouth_Open01: 0.18 });
       else rig.face({ Brow_Trouble_L: 0.8, Brow_Trouble_R: 0.8, Eye_Wail: 0.25, Mouth_Open01: 0.35 });
-      const rush = pose.kind === 'fall' ? 9 : pose.kind === 'burst' ? 12 : pose.kind === 'linked' || pose.kind === 'faces' ? 6 : 2.4;
-      rig.finish(t, [0.5 * rush * sin(t * 0.9), 4 + 0.6 * rush, (pose.kind === 'burst' ? -0.8 : 0.5) * rush]);
+      const rush = pose.kind === 'fall' ? 9 : pose.kind === 'burst' ? 12 : pose.kind === 'linked' ? 6 : pose.kind === 'faces' ? 1.6 : 2.4;
+      rig.finish(t, [0.5 * rush * sin(t * 0.9), pose.kind === 'faces' ? 1.2 : 4 + 0.6 * rush, (pose.kind === 'burst' ? -0.8 : 0.5) * rush]);
     },
   };
 }
