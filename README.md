@@ -61,6 +61,7 @@ Open http://localhost:5173, choose **Enter preview mode**, or link a server (bel
 |---|---|
 | `npm run dev` | Dev server |
 | `npm run build` | Type-check + production build into `dist/` |
+| `npm run build:pages` | Build for a GitHub Pages project site (`/NukvaConsole/` unless `VITE_BASE_PATH` is set) |
 | `npm test` | Unit tests (search, command parser, presets, API client) |
 | `npm run catalog` | Regenerate `public/data/*.json` from the server's resources |
 
@@ -78,7 +79,7 @@ Details: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md#connecting-the-console-to-snezh
 
 - **Vercel** — import the repository; `vercel.json` configures the build and SPA rewrites.
 - **GitHub Pages** — enable *Settings → Pages → Source: GitHub Actions*; `.github/workflows/pages.yml`
-  builds with `VITE_BASE_PATH=/<repo>/` and ships a `404.html` SPA fallback.
+  builds for the site's base path and ships a `404.html` SPA fallback.
 
 Step-by-step: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 

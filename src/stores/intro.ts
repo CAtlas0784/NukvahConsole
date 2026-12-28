@@ -7,14 +7,16 @@ const session = safeStorage('session');
 const PLAYED = 'nukva.introPlayed';
 
 /** Decides whether the intro cinematic plays, and lets Settings replay it. */
-export const useIntro = create<{ script: IntroScript | null; play: (script?: IntroScript) => void; done: () => void }>()((set, get) => ({
+export const useIntro = create<{ script: IntroScript | null; /** A cutscene is dissolving into the page behind it. */ closing: boolean; play: (script?: IntroScript) => void; close: () => void; done: () => void }>()((set, get) => ({
   script: null,
-  play: (script = CURRENT_INTRO) => set({ script }),
+  closing: false,
+  play: (script = CURRENT_INTRO) => set({ script, closing: false }),
+  close: () => set({ closing: true }),
   done: () => {
     const script = get().script;
     session.setItem(PLAYED, '1');
     if (script) useSettings.getState().set({ introSeen: script.version });
-    set({ script: null });
+    set({ script: null, closing: false });
   },
 }));
 

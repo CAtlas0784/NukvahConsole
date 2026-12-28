@@ -56,6 +56,45 @@ function localGameAssets(): Plugin {
   };
 }
 
+/**
+ * Serves character models read from the owner's own game files (`.cache/models`) at
+ * `/local-models/` for `vite dev` and `vite preview` only. Like the icons they are git-ignored and
+ * never enter `dist/`; without them the scenes use the figures sculpted in code.
+ */
+function localModels(): Plugin {
+  const dir = path.resolve(import.meta.dirname, '.cache/models');
+  const middleware = (req: { url?: string }, res: import('node:http').ServerResponse, next: () => void) => {
+    const match = /\/local-models\/((?:[A-Za-z0-9_-]+\/)?[A-Za-z0-9_ -]+\.(glb|png|json))(?:\?.*)?$/.exec(decodeURI(req.url ?? ''));
+    if (!match) return next();
+    if (match[1] === 'index.json') {
+      const names = fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => f.endsWith('.glb')).map((f) => f.slice(0, -4)) : [];
+      res.setHeader('Content-Type', 'application/json');
+      res.setHeader('Cache-Control', 'no-cache');
+      return res.end(JSON.stringify(names));
+    }
+    const file = path.join(dir, match[1]);
+    if (!fs.existsSync(file)) {
+      res.statusCode = 404;
+      return res.end();
+    }
+    res.setHeader('Content-Type', match[2] === 'png' ? 'image/png' : 'model/gltf-binary');
+    res.setHeader('Cache-Control', 'no-cache');
+    fs.createReadStream(file).pipe(res);
+  };
+  return {
+    name: 'nukva-local-models',
+    configureServer(server) {
+      server.middlewares.use(middleware);
+    },
+    configurePreviewServer(server) {
+      server.middlewares.use(middleware);
+    },
+  };
+}
+
+/** Sub-path of the GitHub Pages project site; keep in step with the GitHub repository name. */
+const PAGES_BASE = '/NukvaConsole/';
+
 function normalizeBase(value: string | undefined): string {
   if (!value || value === '/') return '/';
   return `/${value.replace(/^\/+|\/+$/g, '')}/`;
@@ -64,10 +103,11 @@ function normalizeBase(value: string | undefined): string {
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
   // Vercel and local builds serve from the domain root; GitHub Pages project sites need /<repo>/.
-  const base = normalizeBase(env.VITE_BASE_PATH);
+  // `npm run build:pages` (mode "pages") falls back to this repository's name.
+  const base = normalizeBase(env.VITE_BASE_PATH || (mode === 'pages' ? PAGES_BASE : '/'));
   return {
     base,
-    plugins: [react(), tailwindcss(), spaFallback(), localGameAssets()],
+    plugins: [react(), tailwindcss(), spaFallback(), localGameAssets(), localModels()],
     resolve: { alias: { '@': path.resolve(import.meta.dirname, 'src') } },
     build: {
       target: 'es2022',

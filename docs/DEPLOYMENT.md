@@ -4,7 +4,7 @@ The console is a static site. Both targets build the same code; only the base pa
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `VITE_BASE_PATH` | `/` | `/` for Vercel; `/<repository>/` for a GitHub Pages project site (the workflow sets it) |
+| `VITE_BASE_PATH` | `/` | `/` for Vercel; `/<repository>/` for a GitHub Pages project site (the workflow sets it; `build:pages` defaults to `/NukvaConsole/`) |
 | `VITE_DEFAULT_API_URL` | empty | Pre-fills the server URL on the connect screen |
 | `VITE_ASSET_BASE_URL` | empty | Artwork you host and may use (`<base>/index.json` and `<base>/<IconName>.png`) |
 
@@ -22,19 +22,26 @@ These end up in public JavaScript. **Never** put tokens or passwords in them.
 
 ## GitHub Pages
 
-1. Push to a repository (suggested name: `nukva-console`).
+1. Push to a repository on **github.com**. The workflow skips itself on other hosts such as Gitea.
+   GitHub Free needs a public repository for Pages.
 2. *Settings → Pages → Build and deployment → Source: **GitHub Actions***.
 3. Push to `main` (or run the workflow manually). `.github/workflows/pages.yml` runs the tests,
-   builds with `VITE_BASE_PATH=/<repository>/`, and deploys `dist/`.
+   builds with the base path Pages reports, and deploys `dist/`. A project site, a
+   `<user>.github.io` site and a custom domain all work without changes.
 4. Optional repository *variables*: `NUKVA_DEFAULT_API_URL`, `NUKVA_ASSET_BASE_URL`.
-5. Add `https://<user>.github.io` (origin only — no path) to the bridge's `allowedOrigins`.
+5. Add `https://<user>.github.io` (origin only — no path, lowercase) to the bridge's
+   `allowedOrigins` and restart the server. Every Pages site of that account shares this origin, so
+   all of them gain access to the bridge.
+6. Open the site on the machine that runs the server and allow local network access when the
+   browser asks. Preview mode works without a server, on any device.
 
 **SPA routing on Pages:** the build copies `index.html` to `404.html`. Pages serves it for any
 unknown path; the app boots with the correct base and the router renders the requested route,
-so refreshing `/nukva-console/characters` works. (Pages still sends HTTP 404 for those URLs; this
+so refreshing `/<repository>/characters` works. (Pages still sends HTTP 404 for those URLs; this
 is the standard limitation of Pages and does not affect users.)
 
-For a custom domain or a `<user>.github.io` user site, build with `VITE_BASE_PATH=/`.
+To build by hand, run `npm run build:pages`. It uses `/NukvaConsole/` unless `VITE_BASE_PATH` is
+set; use `VITE_BASE_PATH=/` for a custom domain or user site.
 
 ## Connecting the console to SnezhnayaCore
 

@@ -31,6 +31,8 @@ export interface IntroLine {
 
 export interface IntroScript {
   version: string;
+  /** Plays this directed 3D cutscene (src/three/tsaritsa.ts) instead of `lines`. */
+  cutscene?: 'tsaritsa';
   /** Short label of where the story is, shown on the loading veil. */
   chapter: { en: string; th: string };
   speakers: Record<string, { name: string; title: { en: string; th: string } }>;
@@ -38,6 +40,13 @@ export interface IntroScript {
 }
 
 export const INTRO_SCRIPTS: IntroScript[] = [
+  {
+    version: '7.3',
+    cutscene: 'tsaritsa',
+    chapter: { en: 'The Tsaritsa', th: 'Tsaritsa' },
+    speakers: {},
+    lines: [],
+  },
   {
     version: '7.2',
     chapter: { en: 'Chapter — The Divine Throne of Celestia', th: 'บท — บัลลังก์เทพแห่ง Celestia' },
